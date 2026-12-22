@@ -11,6 +11,13 @@
 
 Pixust is a lightweight Windows app for taking screenshots, viewing images, marking them up and converting them, written in Rust. It does a few things and tries to do them quickly: press a key, pick an area, draw a box around what matters, and send it on.
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/editor-dark.png">
+    <img src="assets/screenshots/editor-light.png" alt="Pixust's editor: a sample report marked up with a rectangle, an arrow, an ellipse and a highlighter" width="868">
+  </picture>
+</p>
+
 ## Features
 
 - **Screenshots.** A tiny tray app (about 1.6 MB of memory, no CPU while idle). Press `PrintScreen` or `Alt+Shift+S`, and the screen freezes: drag a region, click a window, or press `Space` for the whole monitor. The shot is copied to the clipboard and saved to `Pictures\Pixust` (or a folder you choose), and a notification opens it in the editor. HDR screens are captured in HDR and tone-mapped.
@@ -52,7 +59,7 @@ target\release\pixust.exe --settings      # open the settings page
 cargo test --workspace                    # run the tests
 ```
 
-Keep `pixust.exe` and `pixust-daemon.exe` in the same folder: each one starts the other (the tray app opens the editor, and the editor's `+` button takes a screenshot through `pixust-daemon.exe --capture-once`).
+Keep `pixust.exe` and `pixust-daemon.exe` in the same folder: each one starts the other (the tray app opens the editor, and the editor's capture button takes a screenshot through `pixust-daemon.exe --capture-once`).
 
 ### Packaging
 
@@ -91,7 +98,7 @@ The tray icon's right-click menu opens the latest screenshot, an image, the scre
 
 | Keys | Action |
 |---|---|
-| `Ctrl+N`, the `+` button | New screenshot: the editor hides, and opens the shot when you are done (asks first if there are unsaved edits) |
+| `Ctrl+N`, the capture button | New screenshot: the editor hides, and opens the shot when you are done (asks first if there are unsaved edits) |
 | `Ctrl+O` | Open |
 | `Ctrl+S` | Save over the original (asks first, by default); pasted images and formats that cannot be written go to Save as |
 | `Ctrl+Shift+S` | Save as (other formats are in the toolbar's Save and convert menu) |

@@ -11,6 +11,13 @@
 
 Pixust は、スクリーンショットの撮影、画像の閲覧、注釈の書き込み、形式の変換ができる軽量な Windows アプリです。Rust で書かれています。機能を絞り、そのぶん素早く動くことを目指しています。キーを押して範囲を選び、大事なところを囲んで、そのまま共有できます。
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/editor-dark.png">
+    <img src="assets/screenshots/editor-light.png" alt="Pixust のエディター：サンプルのレポートに四角形、矢印、楕円、蛍光ペンで注釈を付けた画面" width="868">
+  </picture>
+</p>
+
 ## 機能
 
 - **スクリーンショット**：タスクトレイに常駐する小さなアプリです（メモリ約 1.6 MB、待機中の CPU 使用率はゼロ）。`PrintScreen` か `Alt+Shift+S` を押すと画面が止まり、ドラッグで範囲、クリックでウィンドウ、`Space` で画面全体を撮影できます。撮影した画像はクリップボードにコピーされ、`ピクチャ\Pixust`（または指定したフォルダー）に保存されます。通知をクリックするとエディターで開きます。HDR 画面は HDR のまま撮影し、トーンマッピングします。
@@ -52,7 +59,7 @@ target\release\pixust.exe --settings      # 設定ページを開く
 cargo test --workspace                    # テストを実行
 ```
 
-`pixust.exe` と `pixust-daemon.exe` は同じフォルダーに置いてください。互いを起動するためです（常駐アプリがエディターを開き、エディターの `+` ボタンは `pixust-daemon.exe --capture-once` で撮影します）。
+`pixust.exe` と `pixust-daemon.exe` は同じフォルダーに置いてください。互いを起動するためです（常駐アプリがエディターを開き、エディターの撮影ボタンは `pixust-daemon.exe --capture-once` で撮影します）。
 
 ### パッケージの作成
 
@@ -89,7 +96,7 @@ Windows 11 は既定で `PrintScreen` を Snipping Tool に割り当てていま
 
 | キー | 機能 |
 |---|---|
-| `Ctrl+N`、`+` ボタン | 新しいスクリーンショット：エディターが隠れ、撮影後にその画像を開きます（未保存の編集がある場合は先に確認） |
+| `Ctrl+N`、撮影ボタン | 新しいスクリーンショット：エディターが隠れ、撮影後にその画像を開きます（未保存の編集がある場合は先に確認） |
 | `Ctrl+O` | 開く |
 | `Ctrl+S` | 元のファイルに上書き保存（既定では先に確認）。貼り付けた画像や書き込めない形式は「名前を付けて保存」になります |
 | `Ctrl+Shift+S` | 名前を付けて保存（ほかの形式はツールバーの「保存と変換」メニューから） |

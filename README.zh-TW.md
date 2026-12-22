@@ -11,6 +11,13 @@
 
 Pixust 是用 Rust 撰寫的輕量 Windows 工具，用來截圖、看圖、標註和轉檔。它只做幾件事，但要做得快：按下快捷鍵、框選範圍、把重點圈起來，然後傳出去。
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/editor-dark.png">
+    <img src="assets/screenshots/editor-light.png" alt="Pixust 編輯器：在範例報表上以矩形、箭頭、橢圓和螢光筆標註" width="868">
+  </picture>
+</p>
+
 ## 功能
 
 - **截圖**：常駐在系統匣，程式很小（記憶體約 1.6 MB，閒置時不佔 CPU）。按 `PrintScreen` 或 `Alt+Shift+S` 後畫面會凍結，可以框選範圍、點選視窗，或按 `空白鍵` 擷取整個螢幕。截圖會複製到剪貼簿、存到 `圖片\Pixust`（也可以指定其他資料夾），並跳出通知，按一下就會用編輯器開啟。HDR 螢幕會以 HDR 擷取再做色調對應。
@@ -52,7 +59,7 @@ target\release\pixust.exe --settings       # 開啟設定頁
 cargo test --workspace                     # 執行測試
 ```
 
-`pixust.exe` 和 `pixust-daemon.exe` 要放在同一個資料夾，因為兩者會互相啟動：常駐程式會開啟編輯器，編輯器的 `+` 按鈕則透過 `pixust-daemon.exe --capture-once` 截圖。
+`pixust.exe` 和 `pixust-daemon.exe` 要放在同一個資料夾，因為兩者會互相啟動：常駐程式會開啟編輯器，編輯器的截圖按鈕則透過 `pixust-daemon.exe --capture-once` 截圖。
 
 ### 打包
 
@@ -89,7 +96,7 @@ Windows 11 預設把 `PrintScreen` 交給系統的剪取工具。Pixust 第一�
 
 | 按鍵 | 功能 |
 |---|---|
-| `Ctrl+N`、`+` 按鈕 | 新截圖：編輯器先隱藏，截完後直接載入（有未儲存的編輯會先詢問） |
+| `Ctrl+N`、截圖按鈕 | 新截圖：編輯器先隱藏，截完後直接載入（有未儲存的編輯會先詢問） |
 | `Ctrl+O` | 開啟 |
 | `Ctrl+S` | 儲存並覆寫原檔（預設會先詢問）；貼上的圖片或無法寫入的格式會改成另存新檔 |
 | `Ctrl+Shift+S` | 另存新檔（其他格式請用工具列的「儲存與轉檔」選單） |
