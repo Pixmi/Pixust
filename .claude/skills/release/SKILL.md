@@ -113,32 +113,29 @@ report the release URL.
 
 ## 8. Update winget
 
-Pixust is in winget as `Pixmi.Pixust` (manifests under
-`manifests/p/Pixmi/Pixust/<version>/` in `microsoft/winget-pkgs`; the
-maintainer's fork is `Pixmi/winget-pkgs`). After publishing, open a PR there
-for the new version:
+The package is `Pixmi.Pixust` in `microsoft/winget-pkgs`, under
+`manifests/p/Pixmi/Pixust/<version>/`. Look up where it stands first:
 
-- Check first that no open PR for `Pixmi.Pixust` exists, and that the last
-  version's PR was merged (`gh search prs --repo microsoft/winget-pkgs Pixmi.Pixust`).
-  If an earlier one is still open, ask before adding another.
-- Copy the latest version's four manifests from `microsoft/winget-pkgs`
-  `master`, then change `PackageVersion`, `ReleaseDate`, `InstallerUrl`,
-  `ReleaseNotesUrl` and `InstallerSha256` (upper case, from the published
-  `SHA256SUMS.txt`, which step 7 verified). Keep `ManifestVersion` at the
-  schema the PR template names, and bump it if that has moved.
-- `winget validate --manifest <folder>` must pass.
-- Sync the fork (`gh repo sync Pixmi/winget-pkgs --branch master`), make a
-  branch `Pixmi.Pixust-$ARGUMENTS` from upstream `master`, and commit the
-  four files with the Git data API (no clone: the repository is huge).
-- `gh pr create --repo microsoft/winget-pkgs --head Pixmi:Pixmi.Pixust-$ARGUMENTS`
-  titled `Update: Pixmi.Pixust to $ARGUMENTS`, with the repository's PR
-  template filled in truthfully (leave `winget install --manifest` unchecked
-  unless it was really run).
-- Report the PR link. Microsoft reviews it within days; tell the maintainer
-  to forward any review comments.
+```
+gh pr list --repo microsoft/winget-pkgs --author Pixmi --state open --search Pixmi.Pixust
+gh api repos/microsoft/winget-pkgs/contents/manifests/p/Pixmi/Pixust --jq '.[].name'
+```
 
-The READMEs give `winget install Pixmi.Pixust` only once the first PR
-(microsoft/winget-pkgs#513831) was merged. If they lack it, check whether
-`manifests/p/Pixmi/Pixust` exists on upstream `master`; if so, open
-a PR from the local branch `readme-winget` (or add the line by hand in all
-three languages) before step 2.
+- **A PR is still open:** move that PR to the new version instead of opening
+  a second one, which would lose its place in the review queue. Start from
+  the manifests on its branch, and update its title and description too.
+- **None is open:** start from the newest version's manifests upstream, on a
+  new branch of the maintainer's fork made from upstream's default branch.
+
+Then:
+
+- Set the version, release date, installer URL, release notes URL and
+  `InstallerSha256` (from the `SHA256SUMS.txt` verified in step 7). Check
+  that the other fields still match what `crates/pixust-setup` and
+  `crates/pixust-win/src/install.rs` do.
+- Use the manifest schema that the repository's PR template asks for.
+  `winget validate --manifest <folder>` must pass.
+- Commit through the GitHub API; the repository is too large to clone.
+- Follow the PR template for the title and checklist, and tick only what was
+  really done.
+- Report the PR link and the state of its checks.
