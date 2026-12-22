@@ -111,6 +111,9 @@ for the new version:
   `ReleaseNotesUrl` and `InstallerSha256` (upper case, from the published
   `SHA256SUMS.txt`, which step 7 verified). Keep `ManifestVersion` at the
   schema the PR template names, and bump it if that has moved.
+- `Publisher` under `AppsAndFeaturesEntries` must equal what the installer
+  registers (`crates/pixust-win/src/install.rs`): `Pixust` in 0.1.0, `Pixmi`
+  in every later version.
 - `winget validate --manifest <folder>` must pass.
 - Sync the fork (`gh repo sync Pixmi/winget-pkgs --branch master`), make a
   branch `Pixmi.Pixust-$ARGUMENTS` from upstream `master`, and commit the

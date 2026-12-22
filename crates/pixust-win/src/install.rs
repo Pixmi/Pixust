@@ -124,7 +124,7 @@ pub fn install(l: &Layout, editor: &[u8], daemon: &[u8], version: &str, exts: &[
     let remove = format!("\"{}\" --uninstall", l.dir.join(DAEMON).display());
     reg::set_string(&key, "DisplayName", "Pixust")?;
     reg::set_string(&key, "DisplayVersion", version)?;
-    reg::set_string(&key, "Publisher", "Pixust")?;
+    reg::set_string(&key, "Publisher", "Pixmi")?;
     reg::set_string(&key, "DisplayIcon", &format!("{},0", exe.display()))?;
     reg::set_string(&key, "InstallLocation", &l.dir.display().to_string())?;
     reg::set_string(&key, "UninstallString", &remove)?;
