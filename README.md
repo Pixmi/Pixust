@@ -31,7 +31,13 @@ Requires Windows 10 or 11 (x64).
 
 ## Installing
 
-Download from [Releases](https://github.com/Pixmi/Pixust/releases/latest):
+With [winget](https://learn.microsoft.com/windows/package-manager/winget/):
+
+```
+winget install Pixmi.Pixust
+```
+
+Or download from [Releases](https://github.com/Pixmi/Pixust/releases/latest):
 
 - `Pixust-<version>-setup-x64.exe`: installs for the current user into `%LOCALAPPDATA%\Pixust`, no administrator rights needed. Remove it under Windows Settings > Apps.
 - `Pixust-<version>-portable-x64.zip`: unzip anywhere and run `pixust-daemon.exe`.

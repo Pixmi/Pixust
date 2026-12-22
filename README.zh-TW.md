@@ -31,7 +31,13 @@ Pixust 是用 Rust 撰寫的輕量 Windows 工具，用來截圖、看圖、標�
 
 ## 安裝
 
-從 [Releases](https://github.com/Pixmi/Pixust/releases/latest) 下載：
+使用 [winget](https://learn.microsoft.com/windows/package-manager/winget/)：
+
+```
+winget install Pixmi.Pixust
+```
+
+或從 [Releases](https://github.com/Pixmi/Pixust/releases/latest) 下載：
 
 - `Pixust-<版本>-setup-x64.exe`：安裝給目前的使用者，位置是 `%LOCALAPPDATA%\Pixust`，不需要系統管理員權限。可以在「Windows 設定 > 應用程式」解除安裝。
 - `Pixust-<版本>-portable-x64.zip`：免安裝版，解壓縮到任何地方，執行 `pixust-daemon.exe` 即可。
