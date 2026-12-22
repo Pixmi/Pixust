@@ -33,6 +33,9 @@ verified, do not publish.
 
 ## 2. Prepare the commit
 
+`main` takes changes only through pull requests, so work on a branch:
+`git switch -c release-v$ARGUMENTS`.
+
 - In `CHANGELOG.md`, rename `## [Unreleased]` to `## [$ARGUMENTS] - <today, YYYY-MM-DD>`
   and add a new empty `## [Unreleased]` above it.
 - Set `version = "$ARGUMENTS"` under `[workspace.package]` in `Cargo.toml`,
@@ -44,13 +47,25 @@ verified, do not publish.
 - Show the maintainer the version's changelog section, then commit
   `Release v$ARGUMENTS`.
 
-## 3. Push and tag
+## 3. Merge and tag
 
 ```
-git push origin main
+git push -u origin release-v$ARGUMENTS
+gh pr create --base main --title "Release v$ARGUMENTS" --body "<the changelog section>"
+```
+
+Give the maintainer the PR link and ask whether to merge it. Once they agree
+(or have merged it themselves):
+
+```
+gh pr merge release-v$ARGUMENTS --squash --delete-branch --author-email "$(git config user.email)"
+git switch main && git pull --ff-only
 git tag v$ARGUMENTS
 git push origin v$ARGUMENTS
 ```
+
+Tag only the merged commit on `main`, never the branch's own. Never turn off
+or bypass the branch protection to get a release out.
 
 ## 4. Wait for CI
 
@@ -124,6 +139,6 @@ for the new version:
 
 The READMEs give `winget install Pixmi.Pixust` only once the first PR
 (microsoft/winget-pkgs#513831) was merged. If they lack it, check whether
-`manifests/p/Pixmi/Pixust` exists on upstream `master`; if so, merge the
-local branch `readme-winget` (or add the line by hand in all three
-languages) before step 2.
+`manifests/p/Pixmi/Pixust` exists on upstream `master`; if so, open
+a PR from the local branch `readme-winget` (or add the line by hand in all
+three languages) before step 2.

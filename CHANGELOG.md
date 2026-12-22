@@ -5,8 +5,8 @@ User-visible changes to Pixust, newest first, in the style of [Keep a Changelog]
 Add each change under **Unreleased** when it is made, grouped as Added, Changed, Fixed or Removed. To release:
 
 1. Rename **Unreleased** to the new version and date, for example `## [0.2.0] - 2027-01-15`, and start a new empty **Unreleased** above it.
-2. Set the same version in `Cargo.toml` (`[workspace.package] version`) and commit.
-3. Push a tag with that version: `git tag v0.2.0 && git push origin v0.2.0`.
+2. Set the same version in `Cargo.toml` (`[workspace.package] version`), and merge both through a pull request: `main` takes no direct pushes.
+3. Tag the merged commit on `main` with that version: `git tag v0.2.0 && git push origin v0.2.0`.
 
 The release workflow then tests and builds Pixust and drafts a GitHub release with the installer, the portable zip and this version's section as its notes. Every release after the first needs a section here, or the workflow stops.
 
