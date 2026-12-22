@@ -1,0 +1,117 @@
+# Builds the installer and the portable zip, and drafts a GitHub release.
+#
+# Runs only when a version tag (v1.2.3) is pushed; see CHANGELOG.md for the
+# steps (the draft is then signed by hand with scripts/sign-release.ps1).
+# It can also be started by hand from the Actions tab: then it only
+# tests and builds, and keeps the files as a workflow artifact.
+#
+# The build runs with read-only access: only the last job, which runs no
+# project code, may write (to draft the release). Actions are pinned to a
+# commit, so that a moved tag cannot change what runs.
+name: Release
+
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          # Earlier tags tell whether this is the first release.
+          fetch-depth: 0
+          # No token left in .git/config for build scripts to find.
+          persist-credentials: false
+
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          toolchain: stable
+
+      - name: Version
+        id: version
+        run: |
+          $version = ((cargo metadata --format-version 1 --no-deps | ConvertFrom-Json).packages |
+            Where-Object name -eq 'pixust').version
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$version") {
+            throw "Tag $env:GITHUB_REF_NAME does not match the version in Cargo.toml ($version)"
+          }
+          "version=$version" >> $env:GITHUB_OUTPUT
+
+      # Before the long build, so that a missing changelog fails at once.
+      - name: Release notes
+        if: github.ref_type == 'tag'
+        run: scripts\release-notes.ps1 -Version '${{ steps.version.outputs.version }}' -Out notes.md
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+
+      - name: Test
+        run: cargo test --workspace --release
+
+      - name: Build
+        run: scripts\package.ps1
+
+      - name: Collect files
+        run: |
+          $v = '${{ steps.version.outputs.version }}'
+          New-Item -ItemType Directory -Force out | Out-Null
+          Copy-Item dist\pixust-setup.exe "out\Pixust-$v-setup-x64.exe"
+          Compress-Archive -Path dist\Pixust -DestinationPath "out\Pixust-$v-portable-x64.zip"
+          Get-ChildItem out -File | Get-FileHash -Algorithm SHA256 |
+            ForEach-Object { "$($_.Hash.ToLower())  $(Split-Path $_.Path -Leaf)" } |
+            Set-Content out\SHA256SUMS.txt -Encoding ascii
+          Get-Content out\SHA256SUMS.txt
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: Pixust-${{ steps.version.outputs.version }}
+          path: out/*
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: github.ref_type == 'tag'
+        with:
+          name: notes
+          path: notes.md
+          if-no-files-found: error
+
+  # A draft: nothing is public until it is reviewed and published.
+  draft:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: Pixust-${{ needs.build.outputs.version }}
+          path: out
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: notes
+
+      - name: Draft the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" out/* --repo "$GITHUB_REPOSITORY" \
+            --draft --verify-tag --title "Pixust $VERSION" --notes-file notes.md

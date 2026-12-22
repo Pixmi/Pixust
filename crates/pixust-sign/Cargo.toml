@@ -1,0 +1,14 @@
+[package]
+name = "pixust-sign"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Signs a Pixust release's SHA256SUMS.txt; run by the maintainer, never shipped"
+publish = false
+
+[dependencies]
+ed25519-compact = { version = "2", default-features = false }
+
+[target.'cfg(windows)'.dependencies.windows]
+version = "0.61"
+features = ["Win32_Security_Cryptography"]

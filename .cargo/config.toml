@@ -1,0 +1,10 @@
+# Windows builds of every crate.
+[target.x86_64-pc-windows-msvc]
+rustflags = [
+    # The C runtime inside the programs, not VCRUNTIME140.dll: that DLL is
+    # not a system one, so Windows would look for it first beside the exe
+    # (in Downloads, for the installer), where anyone could have put one.
+    "-C", "target-feature=+crt-static",
+    # Every other DLL the programs import comes from System32 only.
+    "-C", "link-arg=/DEPENDENTLOADFLAG:0x800",
+]

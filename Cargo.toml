@@ -1,0 +1,18 @@
+[workspace]
+resolver = "2"
+members = ["crates/pixust-core", "crates/pixust-win", "crates/pixust", "crates/pixust-daemon", "crates/pixust-setup", "crates/pixust-sign"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+
+[workspace.dependencies]
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "bmp", "webp", "gif", "tiff", "ico"] }
+pixust-core = { path = "crates/pixust-core" }
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+opt-level = 3

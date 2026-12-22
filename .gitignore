@@ -1,0 +1,5 @@
+target/
+dist/
+
+# Signing keys belong outside the repository; this only catches a slip.
+*.key

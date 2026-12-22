@@ -1,0 +1,10 @@
+[package]
+name = "pixust-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+image.workspace = true
+tiny-skia = "0.12"
+webp = { version = "0.3", default-features = false }
