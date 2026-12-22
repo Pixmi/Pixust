@@ -22,6 +22,15 @@ Pixust は、スクリーンショットの撮影、画像の閲覧、注釈の�
 
 動作環境：Windows 10 または 11（x64）。
 
+## インストール
+
+[Releases](https://github.com/Pixmi/Pixust/releases/latest) からダウンロードします。
+
+- `Pixust-<バージョン>-setup-x64.exe`：現在のユーザー用に `%LOCALAPPDATA%\Pixust` へインストールします（管理者権限は不要）。アンインストールは「Windows の設定 > アプリ」から行えます。
+- `Pixust-<バージョン>-portable-x64.zip`：ポータブル版です。好きな場所に展開し、`pixust-daemon.exe` を実行します。
+
+ファイルにはコード署名がないため、初回起動時に Windows SmartScreen の警告が出ることがあります（「詳細情報 > 実行」を選びます）。
+
 ## ソースからのビルド
 
 ### 必要なもの

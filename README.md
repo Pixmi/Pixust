@@ -22,6 +22,15 @@ Pixust is a lightweight Windows app for taking screenshots, viewing images, mark
 
 Requires Windows 10 or 11 (x64).
 
+## Installing
+
+Download from [Releases](https://github.com/Pixmi/Pixust/releases/latest):
+
+- `Pixust-<version>-setup-x64.exe`: installs for the current user into `%LOCALAPPDATA%\Pixust`, no administrator rights needed. Remove it under Windows Settings > Apps.
+- `Pixust-<version>-portable-x64.zip`: unzip anywhere and run `pixust-daemon.exe`.
+
+The files are not code-signed, so Windows SmartScreen may warn on the first run (More info > Run anyway).
+
 ## Building from source
 
 ### What you need

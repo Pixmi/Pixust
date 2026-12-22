@@ -95,3 +95,35 @@ gh release edit v$ARGUMENTS --draft=false
 Then check that `https://api.github.com/repos/Pixmi/Pixust/releases/latest`
 answers `"tag_name": "v$ARGUMENTS"` (installed copies update from it), and
 report the release URL.
+
+## 8. Update winget
+
+Pixust is in winget as `Pixmi.Pixust` (manifests under
+`manifests/p/Pixmi/Pixust/<version>/` in `microsoft/winget-pkgs`; the
+maintainer's fork is `Pixmi/winget-pkgs`). After publishing, open a PR there
+for the new version:
+
+- Check first that no open PR for `Pixmi.Pixust` exists, and that the last
+  version's PR was merged (`gh search prs --repo microsoft/winget-pkgs Pixmi.Pixust`).
+  If an earlier one is still open, ask before adding another.
+- Copy the latest version's four manifests from `microsoft/winget-pkgs`
+  `master`, then change `PackageVersion`, `ReleaseDate`, `InstallerUrl`,
+  `ReleaseNotesUrl` and `InstallerSha256` (upper case, from the published
+  `SHA256SUMS.txt`, which step 7 verified). Keep `ManifestVersion` at the
+  schema the PR template names, and bump it if that has moved.
+- `winget validate --manifest <folder>` must pass.
+- Sync the fork (`gh repo sync Pixmi/winget-pkgs --branch master`), make a
+  branch `Pixmi.Pixust-$ARGUMENTS` from upstream `master`, and commit the
+  four files with the Git data API (no clone: the repository is huge).
+- `gh pr create --repo microsoft/winget-pkgs --head Pixmi:Pixmi.Pixust-$ARGUMENTS`
+  titled `Update: Pixmi.Pixust to $ARGUMENTS`, with the repository's PR
+  template filled in truthfully (leave `winget install --manifest` unchecked
+  unless it was really run).
+- Report the PR link. Microsoft reviews it within days; tell the maintainer
+  to forward any review comments.
+
+The READMEs give `winget install Pixmi.Pixust` only once the first PR
+(microsoft/winget-pkgs#513831) was merged. If they lack it, check whether
+`manifests/p/Pixmi/Pixust` exists on upstream `master`; if so, merge the
+local branch `readme-winget` (or add the line by hand in all three
+languages) before step 2.
