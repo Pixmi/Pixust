@@ -9,8 +9,11 @@ description = "Small Windows helpers shared by the Pixust editor and daemon"
 image.workspace = true
 ed25519-compact = { version = "2", default-features = false }
 
+[target.'cfg(windows)'.dependencies]
+windows-registry = "0.101"
+
 [target.'cfg(windows)'.dependencies.windows]
-version = "0.61"
+version = "0.101"
 features = [
     "Win32_Foundation",
     "Win32_Graphics_Gdi",
@@ -22,6 +25,7 @@ features = [
     "Win32_UI_Shell_Common",
     "Win32_Globalization",
     "Win32_Graphics_Dwm",
+    "Win32_System_Environment",
     "Win32_System_Registry",
     "Win32_Security",
     "Win32_System_Threading",
@@ -36,5 +40,5 @@ features = [
 ]
 
 [target.'cfg(windows)'.dev-dependencies.windows]
-version = "0.61"
+version = "0.101"
 features = ["Win32_System_StationsAndDesktops"]

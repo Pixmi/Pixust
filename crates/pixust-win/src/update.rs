@@ -287,7 +287,7 @@ impl Drop for Handle {
 }
 
 fn open(h: *mut core::ffi::c_void) -> Result<Handle, Error> {
-    if h.is_null() { Err(win(windows::core::Error::from_win32())) } else { Ok(Handle(h)) }
+    if h.is_null() { Err(win(windows::core::Error::from_thread())) } else { Ok(Handle(h)) }
 }
 
 /// GET an https URL (redirects followed), at most `max` bytes.
