@@ -222,7 +222,7 @@ unsafe fn refine_one(shot: &mut Shot, adapter: &IDXGIAdapter1, output: &IDXGIOut
         let (tw, th, pitch) = (td.Width as usize, td.Height as usize, map.RowPitch as usize);
         let pixels = std::slice::from_raw_parts(map.pData as *const u8, pitch * th);
         // Duplication can hand out an empty first frame: keep what GDI gave.
-        if (0..th).all(|y| pixels[y * pitch..][..tw * 8].chunks_exact(8).all(|p| p[..6] == [0; 6])) {
+        if (0..th).all(|y| pixels[y * pitch..][..tw * 8].as_chunks::<8>().0.iter().all(|p| p[..6] == [0; 6])) {
             return None;
         }
         let turns = match desc.Rotation {
@@ -305,7 +305,7 @@ mod tests {
             }
             let ms = start.elapsed().as_millis();
             let (mut seen, mut close, mut error, mut lit) = (0usize, 0usize, 0usize, 0usize);
-            for (a, b) in shot.bgra().chunks_exact(4).zip(gdi.chunks_exact(4)) {
+            for (a, b) in shot.bgra().as_chunks::<4>().0.iter().zip(gdi.as_chunks::<4>().0) {
                 if a[..3] != [1, 1, 1] {
                     let want = |c: usize| if white.is_some() { b[c] } else { twice[b[c] as usize] };
                     let off = (0..3).map(|c| a[c].abs_diff(want(c))).max().unwrap();

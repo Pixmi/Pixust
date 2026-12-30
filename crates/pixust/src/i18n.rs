@@ -750,9 +750,8 @@ mod tests {
     #[test]
     fn templates_keep_their_placeholders() {
         for s in [&ZH_TW, &EN, &JA] {
-            for t in [s.open_failed] {
-                assert!(t.contains("{0}") && t.contains("{1}"), "{t}");
-            }
+            let t = s.open_failed;
+            assert!(t.contains("{0}") && t.contains("{1}"), "{t}");
             for t in [s.save_as, s.copy_failed, s.saved, s.save_failed, s.capture_failed, s.recognized, s.quality, s.overwrite_title] {
                 assert!(t.contains("{0}"), "{t}");
             }

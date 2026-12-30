@@ -84,7 +84,7 @@ pub fn decode(path: &Path) -> Result<RgbaImage, Error> {
             for (y, line) in out.chunks_exact_mut(w as usize * 4).enumerate() {
                 let rect = WICRect { X: 0, Y: y as i32, Width: w as i32, Height: 1 };
                 src.CopyPixels(&rect, stride as u32, &mut row)?;
-                for (d, s) in line.chunks_exact_mut(4).zip(row.chunks_exact(16)) {
+                for (d, s) in line.as_chunks_mut::<4>().0.iter_mut().zip(row.as_chunks::<16>().0) {
                     let f = |i: usize| f32::from_le_bytes([s[i * 4], s[i * 4 + 1], s[i * 4 + 2], s[i * 4 + 3]]);
                     d[..3].copy_from_slice(&tonemap([f(0), f(1), f(2)]));
                     d[3] = (f(3).clamp(0.0, 1.0) * 255.0 + 0.5) as u8;
