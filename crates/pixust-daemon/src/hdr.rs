@@ -8,6 +8,8 @@
 //! The graphics DLLs are loaded on demand: without an HDR monitor they never
 //! enter the process.
 
+use std::time::{Duration, Instant};
+
 use windows::{
     Win32::{
         Devices::Display::{
@@ -194,37 +196,49 @@ unsafe fn refine_one(shot: &mut Shot, adapter: &IDXGIAdapter1, output: &IDXGIOut
         let (device, context) = (device?, context?);
 
         let dup = output.DuplicateOutput1(&device, 0, &[DXGI_FORMAT_R16G16B16A16_FLOAT]).ok()?;
-        let (mut info, mut frame) = (DXGI_OUTDUPL_FRAME_INFO::default(), None);
-        dup.AcquireNextFrame(500, &mut info, &mut frame).ok()?;
-        let texture: ID3D11Texture2D = frame?.cast().ok()?;
-        let mut td = D3D11_TEXTURE2D_DESC::default();
-        texture.GetDesc(&mut td);
-        if td.Format != DXGI_FORMAT_R16G16B16A16_FLOAT {
-            return None;
-        }
-        let staging_desc = D3D11_TEXTURE2D_DESC {
-            Usage: D3D11_USAGE_STAGING,
-            BindFlags: 0,
-            CPUAccessFlags: D3D11_CPU_ACCESS_READ.0 as u32,
-            MiscFlags: 0,
-            MipLevels: 1,
-            ArraySize: 1,
-            ..td
+        // Duplication usually starts with an empty frame, before the first one
+        // with the desktop in it: wait for that. If none comes, keep what GDI
+        // gave.
+        let deadline = Instant::now() + Duration::from_millis(500);
+        let (staging, map, td) = loop {
+            let left = deadline.saturating_duration_since(Instant::now()).as_millis() as u32;
+            let (mut info, mut frame) = (DXGI_OUTDUPL_FRAME_INFO::default(), None);
+            dup.AcquireNextFrame(left, &mut info, &mut frame).ok()?;
+            let texture: ID3D11Texture2D = frame?.cast().ok()?;
+            let mut td = D3D11_TEXTURE2D_DESC::default();
+            texture.GetDesc(&mut td);
+            if td.Format != DXGI_FORMAT_R16G16B16A16_FLOAT {
+                return None;
+            }
+            let staging_desc = D3D11_TEXTURE2D_DESC {
+                Usage: D3D11_USAGE_STAGING,
+                BindFlags: 0,
+                CPUAccessFlags: D3D11_CPU_ACCESS_READ.0 as u32,
+                MiscFlags: 0,
+                MipLevels: 1,
+                ArraySize: 1,
+                ..td
+            };
+            let mut staging = None;
+            device.CreateTexture2D(&staging_desc, None, Some(&mut staging)).ok()?;
+            let staging = staging?;
+            context.CopyResource(&staging, &texture);
+            let mut map = D3D11_MAPPED_SUBRESOURCE::default();
+            context.Map(&staging, 0, D3D11_MAP_READ, 0, Some(&mut map)).ok()?;
+            let _ = dup.ReleaseFrame();
+            if !is_black(&map, &td) {
+                break (staging, map, td);
+            }
+            context.Unmap(&staging, 0);
+            // Shown on the screen, so the screen really is black.
+            if info.LastPresentTime != 0 {
+                return None;
+            }
         };
-        let mut staging = None;
-        device.CreateTexture2D(&staging_desc, None, Some(&mut staging)).ok()?;
-        let staging = staging?;
-        context.CopyResource(&staging, &texture);
-        let mut map = D3D11_MAPPED_SUBRESOURCE::default();
-        context.Map(&staging, 0, D3D11_MAP_READ, 0, Some(&mut map)).ok()?;
 
         let desc = output.GetDesc1().ok()?;
         let (tw, th, pitch) = (td.Width as usize, td.Height as usize, map.RowPitch as usize);
         let pixels = std::slice::from_raw_parts(map.pData as *const u8, pitch * th);
-        // Duplication can hand out an empty first frame: keep what GDI gave.
-        if (0..th).all(|y| pixels[y * pitch..][..tw * 8].as_chunks::<8>().0.iter().all(|p| p[..6] == [0; 6])) {
-            return None;
-        }
         let turns = match desc.Rotation {
             DXGI_MODE_ROTATION_ROTATE90 => 1,
             DXGI_MODE_ROTATION_ROTATE180 => 2,
@@ -252,9 +266,15 @@ unsafe fn refine_one(shot: &mut Shot, adapter: &IDXGIAdapter1, output: &IDXGIOut
             }
         }
         context.Unmap(&staging, 0);
-        let _ = dup.ReleaseFrame();
         Some(())
     }
+}
+
+/// Whether a mapped half-float frame has nothing but black in it.
+unsafe fn is_black(map: &D3D11_MAPPED_SUBRESOURCE, td: &D3D11_TEXTURE2D_DESC) -> bool {
+    let (w, h, pitch) = (td.Width as usize, td.Height as usize, map.RowPitch as usize);
+    let pixels = unsafe { std::slice::from_raw_parts(map.pData as *const u8, pitch * h) };
+    (0..h).all(|y| pixels[y * pitch..][..w * 8].as_chunks::<8>().0.iter().all(|p| p[..6] == [0; 6]))
 }
 
 /// Where desktop pixel (`x`, `y`) of a `w`×`h` monitor is in its panel's own,
