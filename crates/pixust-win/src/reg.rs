@@ -1,15 +1,27 @@
 //! Registry values under HKEY_CURRENT_USER.
 
+use windows::Win32::System::Environment::ExpandEnvironmentStringsW;
 use windows::Win32::System::Registry::{HKEY, HKEY_CURRENT_USER, RegDeleteKeyW, RegQueryInfoKeyW};
 use windows::core::HSTRING;
-use windows_registry::{CURRENT_USER, Key, Result};
+use windows_registry::{CURRENT_USER, Key, Result, Type};
 
 pub fn get_dword(key: &str, value: &str) -> Option<u32> {
     CURRENT_USER.open(key).ok()?.get_u32(value).ok()
 }
 
+/// Text, with the environment variables in a `REG_EXPAND_SZ` filled in.
 pub fn get_string(key: &str, value: &str) -> Option<String> {
-    Some(CURRENT_USER.open(key).ok()?.get_hstring(value).ok()?.to_string_lossy())
+    let data = CURRENT_USER.open(key).ok()?.get_value(value).ok()?;
+    let expand = data.ty() == Type::ExpandString;
+    let text = HSTRING::try_from(data).ok()?;
+    if expand { expanded(&text) } else { Some(text.to_string_lossy()) }
+}
+
+fn expanded(text: &HSTRING) -> Option<String> {
+    // Both lengths include the terminating null.
+    let mut buf = vec![0u16; unsafe { ExpandEnvironmentStringsW(text, None) } as usize];
+    let len = unsafe { ExpandEnvironmentStringsW(text, Some(&mut buf)) } as usize;
+    (1..=buf.len()).contains(&len).then(|| String::from_utf16_lossy(&buf[..len - 1]))
 }
 
 fn set(key: &str, write: impl FnOnce(&Key) -> Result<()>) -> std::result::Result<(), String> {
@@ -91,6 +103,10 @@ mod tests {
             set_string(&key, "", s).unwrap();
             assert_eq!(get_string(&key, "").as_deref(), Some(s));
         }
+        // As an administrator may write a folder.
+        CURRENT_USER.create(&key).unwrap().set_expand_string("e", "%SystemRoot%\\截圖").unwrap();
+        assert_eq!(get_string(&key, "e"), Some(format!("{}\\截圖", std::env::var("SystemRoot").unwrap())));
+        delete_value(&key, "e");
         assert_eq!((get_dword(&key, ""), get_string(&key, "n")), (None, None), "another type");
         assert_eq!((get_dword(&key, "x"), get_string(&key, "x")), (None, None), "no such value");
 
