@@ -2,10 +2,10 @@
 // Resource 1 is the app icon: Explorer, the taskbar and GPUI window icons use it.
 1 ICON "../../assets/brand/pixust.ico"
 
-// What the taskbar and Task Manager call the program.
+// What the taskbar and Task Manager call the program. build.rs passes the version.
 1 VERSIONINFO
-FILEVERSION 0,1,0,0
-PRODUCTVERSION 0,1,0,0
+FILEVERSION VERSION_NUMBERS
+PRODUCTVERSION VERSION_NUMBERS
 BEGIN
     BLOCK "StringFileInfo"
     BEGIN
@@ -13,8 +13,8 @@ BEGIN
         BEGIN
             VALUE "FileDescription", "Pixust Screenshot Service"
             VALUE "ProductName", "Pixust"
-            VALUE "FileVersion", "0.1.0"
-            VALUE "ProductVersion", "0.1.0"
+            VALUE "FileVersion", VERSION_TEXT
+            VALUE "ProductVersion", VERSION_TEXT
         END
     END
     BLOCK "VarFileInfo"

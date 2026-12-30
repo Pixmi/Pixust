@@ -17,6 +17,8 @@ The key is made once with `cargo run -p pixust-sign -- keygen <key file>`, kept 
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-30
+
 ### Fixed
 
 - Screenshots of a monitor in HDR mode now use that monitor's own colours. Where Windows first hands over an empty picture, Pixust fell back to the ordinary capture, which can lose colour, without saying so.
