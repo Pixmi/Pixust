@@ -16,3 +16,7 @@ The release workflow then tests and builds Pixust and drafts a GitHub release wi
 The key is made once with `cargo run -p pixust-sign -- keygen <key file>`, kept outside the repository with an offline copy; its public half is `PUBLIC_KEY` in `crates/pixust-win/src/update.rs`.
 
 ## [Unreleased]
+
+### Fixed
+
+- Screenshots of a monitor in HDR mode now use that monitor's own colours. Where Windows first hands over an empty picture, Pixust fell back to the ordinary capture, which can lose colour, without saying so.
