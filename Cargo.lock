@@ -3385,7 +3385,7 @@ dependencies = [
 
 [[package]]
 name = "pixust"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "embed-resource",
  "flate2",
@@ -3401,7 +3401,7 @@ dependencies = [
 
 [[package]]
 name = "pixust-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "image",
  "tiny-skia",
@@ -3410,7 +3410,7 @@ dependencies = [
 
 [[package]]
 name = "pixust-daemon"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "embed-resource",
  "image",
@@ -3420,7 +3420,7 @@ dependencies = [
 
 [[package]]
 name = "pixust-setup"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "embed-resource",
  "flate2",
@@ -3430,7 +3430,7 @@ dependencies = [
 
 [[package]]
 name = "pixust-sign"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "ed25519-compact",
  "windows 0.101.0",
@@ -3438,7 +3438,7 @@ dependencies = [
 
 [[package]]
 name = "pixust-win"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "ed25519-compact",
  "image",
