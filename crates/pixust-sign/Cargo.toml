@@ -10,5 +10,5 @@ publish = false
 ed25519-compact = { version = "2", default-features = false }
 
 [target.'cfg(windows)'.dependencies.windows]
-version = "0.61"
+version = "0.101"
 features = ["Win32_Security_Cryptography"]
