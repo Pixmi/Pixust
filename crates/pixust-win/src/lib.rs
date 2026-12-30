@@ -325,7 +325,7 @@ pub fn write_dib(img: &RgbaImage, out: &mut [u8]) {
     let stride = w as usize * 4;
     let rows = img.as_raw().chunks_exact(stride).rev();
     for (dst, src) in pixels.chunks_exact_mut(stride).zip(rows) {
-        for (d, s) in dst.chunks_exact_mut(4).zip(src.chunks_exact(4)) {
+        for (d, s) in dst.as_chunks_mut::<4>().0.iter_mut().zip(src.as_chunks::<4>().0) {
             d.copy_from_slice(&[s[2], s[1], s[0], s[3]]);
         }
     }
@@ -353,7 +353,7 @@ mod tests {
         super::write_dib(&img, &mut d);
         assert_eq!(super::read_dib(&d).unwrap(), img);
         // The same with the alpha bytes left at zero.
-        d[40..].chunks_exact_mut(4).for_each(|p| p[3] = 0);
+        d[40..].as_chunks_mut::<4>().0.iter_mut().for_each(|p| p[3] = 0);
         assert_eq!(super::read_dib(&d).unwrap(), img);
     }
 

@@ -111,7 +111,7 @@ fn gpu_level(scale: u32, tiles: Vec<pyramid::Tile>) -> GpuLevel {
 
 /// RGBA -> BGRA in place (GPUI's RenderImage is BGRA).
 pub fn to_bgra(mut img: RgbaImage) -> RgbaImage {
-    for px in img.chunks_exact_mut(4) {
+    for px in img.as_chunks_mut::<4>().0 {
         px.swap(0, 2);
     }
     img

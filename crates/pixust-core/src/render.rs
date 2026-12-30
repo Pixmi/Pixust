@@ -101,7 +101,7 @@ fn bounds(a: &Annotation, ox: f32, oy: f32, w: u32, h: u32) -> Option<(u32, u32,
     let y0 = (y0 - oy).floor().max(0.0);
     let x1 = (x1 - ox).ceil().min(w as f32);
     let y1 = (y1 - oy).ceil().min(h as f32);
-    (x1 > x0 && y1 > y0).then(|| (x0 as u32, y0 as u32, (x1 - x0) as u32, (y1 - y0) as u32))
+    (x1 > x0 && y1 > y0).then_some((x0 as u32, y0 as u32, (x1 - x0) as u32, (y1 - y0) as u32))
 }
 
 fn draw(pm: &mut Pixmap, a: &Annotation, t: Transform) {
@@ -161,7 +161,7 @@ fn draw(pm: &mut Pixmap, a: &Annotation, t: Transform) {
 fn to_pixmap(img: &RgbaImage) -> Pixmap {
     let (w, h) = img.dimensions();
     let mut pm = Pixmap::new(w, h).expect("non-empty image");
-    for (dst, src) in pm.data_mut().chunks_exact_mut(4).zip(img.as_raw().chunks_exact(4)) {
+    for (dst, src) in pm.data_mut().as_chunks_mut::<4>().0.iter_mut().zip(img.as_raw().as_chunks::<4>().0) {
         let a = src[3] as u32;
         dst[0] = ((src[0] as u32 * a + 127) / 255) as u8;
         dst[1] = ((src[1] as u32 * a + 127) / 255) as u8;
