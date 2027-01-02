@@ -31,7 +31,13 @@ Pixust は、スクリーンショットの撮影、画像の閲覧、注釈の�
 
 ## インストール
 
-[Releases](https://github.com/Pixmi/Pixust/releases/latest) からダウンロードします。
+[winget](https://learn.microsoft.com/windows/package-manager/winget/) を使う場合：
+
+```
+winget install Pixmi.Pixust
+```
+
+または [Releases](https://github.com/Pixmi/Pixust/releases/latest) からダウンロードします。
 
 - `Pixust-<バージョン>-setup-x64.exe`：現在のユーザー用に `%LOCALAPPDATA%\Pixust` へインストールします（管理者権限は不要）。アンインストールは「Windows の設定 > アプリ」から行えます。
 - `Pixust-<バージョン>-portable-x64.zip`：ポータブル版です。好きな場所に展開し、`pixust-daemon.exe` を実行します。
